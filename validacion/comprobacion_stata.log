@@ -1,0 +1,250 @@
+-----------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/claudiasuanogil/Desktop/practica2/validacion/comprobacion_stata.log
+  log type:  text
+ opened on:   9 Dec 2026, 22:40:50
+
+. 
+. capture ado uninstall epi2x2
+
+. net install epi2x2, from("https://raw.githubusercontent.com/clausuan/practica2/main/stata/") replace
+checking epi2x2 consistency and verifying not already installed...
+installing into /Users/claudiasuanogil/Library/Application Support/Stata/ado/plus/...
+installation complete.
+
+. 
+. capture program drop _epi2x2_chk
+
+. program define _epi2x2_chk
+  1.     args id desc vp fp fn vn
+  2.     display _n as text "--- Escenario `id' (`desc'): `vp' `fp' `fn' `vn'"
+  3.     capture noisily epi2x2 `vp' `fp' `fn' `vn'
+  4.     local rc = _rc
+  5.     local estado "ok"
+  6.     if `rc' != 0 local estado "error"
+  7.     file write fh "`id',`desc',`vp',`fp',`fn',`vn',`estado',`rc'"
+  8.     foreach s in sens sens_lb sens_ub spec spec_lb spec_ub ppv ppv_lb ppv_ub npv npv_lb npv_ub lr_pos lr_neg or or
+> _lb or_ub youden {
+  9.         if `rc' == 0 {
+ 10.             file write fh "," %18.12g (r(`s'))
+ 11.         }
+ 12.         else {
+ 13.             file write fh ","
+ 14.         }
+ 15.     }
+ 16.     file write fh _n
+ 17. end
+
+. 
+. file open fh using "resultados_Stata.csv", write replace
+(file resultados_Stata.csv not found)
+
+. file write fh "id,descripcion,vp,fp,fn,vn,estado,rc,sens,sens_lb,sens_ub,spec,spec_lb,spec_ub,ppv,ppv_lb,ppv_ub,npv,n
+> pv_lb,npv_ub,lr_pos,lr_neg,or,or_lb,or_ub,youden" _n
+
+. 
+. _epi2x2_chk 1  caso_clinico_comun 11 34 2 294
+
+--- Escenario 1 (caso_clinico_comun): 11 34 2 294
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+             11        34
+  T-              2       294
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           0.8462        0.5777      0.9567
+Especificidad          0.8963        0.8586      0.9249
+VPP                    0.2444        0.1424      0.3867
+VPN                    0.9932        0.9757      0.9981
+LR+                    8.1629             .           .
+LR-                    0.1716             .           .
+OR (Woolf)            47.5588       10.1155    223.6026
+Youden (J)             0.7425             .           .
+--------------------------------------------------------------
+
+. _epi2x2_chk 2  vp_cero 0 5 3 10
+
+--- Escenario 2 (vp_cero): 0 5 3 10
+Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+              0         5
+  T-              3        10
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           0.0000        0.0000      0.5615
+Especificidad          0.6667        0.4171      0.8482
+VPP                    0.0000        0.0000      0.4345
+VPN                    0.7692        0.4974      0.9182
+LR+                    0.0000             .           .
+LR-                    1.5000             .           .
+OR (Woolf)                  .             .           .
+Youden (J)            -0.3333             .           .
+--------------------------------------------------------------
+
+. _epi2x2_chk 3  fp_cero 5 0 3 10
+
+--- Escenario 3 (fp_cero): 5 0 3 10
+Aviso: LR+ no definida (FP = 0: denominador cero).
+Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+              5         0
+  T-              3        10
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           0.6250        0.3057      0.8632
+Especificidad          1.0000        0.7225      1.0000
+VPP                    1.0000        0.5655      1.0000
+VPN                    0.7692        0.4974      0.9182
+LR+                         .             .           .
+LR-                    0.3750             .           .
+OR (Woolf)                  .             .           .
+Youden (J)             0.6250             .           .
+--------------------------------------------------------------
+
+. _epi2x2_chk 4  fn_cero 5 3 0 10
+
+--- Escenario 4 (fn_cero): 5 3 0 10
+Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+              5         3
+  T-              0        10
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           1.0000        0.5655      1.0000
+Especificidad          0.7692        0.4974      0.9182
+VPP                    0.6250        0.3057      0.8632
+VPN                    1.0000        0.7225      1.0000
+LR+                    4.3333             .           .
+LR-                    0.0000             .           .
+OR (Woolf)                  .             .           .
+Youden (J)             0.7692             .           .
+--------------------------------------------------------------
+
+. _epi2x2_chk 5  vn_cero 5 3 2 0
+
+--- Escenario 5 (vn_cero): 5 3 2 0
+Aviso: LR- no definida (VN = 0: especificidad cero).
+Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+              5         3
+  T-              2         0
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           0.7143        0.3589      0.9178
+Especificidad          0.0000        0.0000      0.5615
+VPP                    0.6250        0.3057      0.8632
+VPN                    0.0000        0.0000      0.6576
+LR+                    0.7143             .           .
+LR-                         .             .           .
+OR (Woolf)                  .             .           .
+Youden (J)            -0.2857             .           .
+--------------------------------------------------------------
+
+. _epi2x2_chk 6  tabla_vacia 0 0 0 0
+
+--- Escenario 6 (tabla_vacia): 0 0 0 0
+epi2x2: la tabla esta vacia (al menos un recuento debe ser > 0)
+
+. _epi2x2_chk 7  negativo -1 3 2 10
+
+--- Escenario 7 (negativo): -1 3 2 10
+epi2x2: vp no puede ser negativo
+
+. _epi2x2_chk 8  no_entero 1.5 3 2 10
+
+--- Escenario 8 (no_entero): 1.5 3 2 10
+epi2x2: vp debe ser un numero entero
+
+. _epi2x2_chk 9  perdido . 3 2 10
+
+--- Escenario 9 (perdido): . 3 2 10
+epi2x2: vp debe ser un numero (se recibio: .)
+
+. _epi2x2_chk 10 texto abc 3 2 10
+
+--- Escenario 10 (texto): abc 3 2 10
+epi2x2: vp debe ser un numero (se recibio: abc)
+
+. _epi2x2_chk 11 balanceada 10 10 10 10
+
+--- Escenario 11 (balanceada): 10 10 10 10
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+             10        10
+  T-             10        10
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           0.5000        0.2993      0.7007
+Especificidad          0.5000        0.2993      0.7007
+VPP                    0.5000        0.2993      0.7007
+VPN                    0.5000        0.2993      0.7007
+LR+                    1.0000             .           .
+LR-                    1.0000             .           .
+OR (Woolf)             1.0000        0.2895      3.4542
+Youden (J)             0.0000             .           .
+--------------------------------------------------------------
+
+. _epi2x2_chk 12 recuentos_grandes 1000000 2000000 3000000 4000000
+
+--- Escenario 12 (recuentos_grandes): 1000000 2000000 3000000 4000000
+
+Tabla 2x2 (filas: prueba; columnas: condicion real)
+                 D+        D-
+  T+        1000000   2000000
+  T-        3000000   4000000
+
+Indicadores (IC de Wilson al 95% para proporciones)
+--------------------------------------------------------------
+Indicador           Estimador        IC inf      IC sup
+--------------------------------------------------------------
+Sensibilidad           0.2500        0.2496      0.2504
+Especificidad          0.6667        0.6663      0.6670
+VPP                    0.3333        0.3328      0.3339
+VPN                    0.5714        0.5711      0.5718
+LR+                    0.7500             .           .
+LR-                    1.1250             .           .
+OR (Woolf)             0.6667        0.6648      0.6686
+Youden (J)            -0.0833             .           .
+--------------------------------------------------------------
+
+. 
+. file close fh
+
+. display _n as text "Resultados completos guardados en resultados_Stata.csv"
+
+Resultados completos guardados en resultados_Stata.csv
+
+. log close
+      name:  <unnamed>
+       log:  /Users/claudiasuanogil/Desktop/practica2/validacion/comprobacion_stata.log
+  log type:  text
+ closed on:   9 Dec 2026, 22:40:51
+-----------------------------------------------------------------------------------------------------------------------
