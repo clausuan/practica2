@@ -1,0 +1,6 @@
+v 3
+d epi2x2 - Indicadores de rendimiento diagnostico desde una tabla 2x2
+d Calcula sensibilidad, especificidad, VPP, VPN, LR+, LR-, OR e indice de Youden con IC 95%.
+d Distribution-Date: 20261209
+f epi2x2.ado
+f epi2x2.sthlp

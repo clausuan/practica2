@@ -1,0 +1,16 @@
+Package: epi2x2
+Type: Package
+Title: Indicadores de Rendimiento Diagnostico desde una Tabla 2x2
+Version: 0.1.0
+Authors@R: c(
+    person("Nombre1", "Apellido1", email = "clausuan@ucm.es", role = c("aut", "cre")),
+    person("Nombre2", "Apellido2", role = "aut"))
+Description: Calcula sensibilidad, especificidad, valores predictivos,
+    razones de verosimilitud, odds ratio diagnostico e indice de Youden
+    con intervalos de confianza al 95 % a partir de VP, FP, FN y VN.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Suggests: testthat (>= 3.0.0), epiR
+Config/testthat/edition: 3

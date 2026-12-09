@@ -1,0 +1,4 @@
+v 3
+d Herramienta Epidemiologica Dual R + Stata
+d Practica II - Software para la Gestion de Bases de Datos
+p epi2x2 Indicadores diagnosticos desde una tabla 2x2
