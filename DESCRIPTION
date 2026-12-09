@@ -14,3 +14,5 @@ Roxygen: list(markdown = TRUE)
 Suggests: testthat (>= 3.0.0), epiR
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
+Imports: 
+    stats

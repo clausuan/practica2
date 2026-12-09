@@ -19,7 +19,7 @@ practica2/
 ### R
 ```r
 install.packages("remotes")
-remotes::install_github("clausuan/practica2", subdir = "r")
+remotes::install_github("clausuan/practica2")
 library(epi2x2)
 epi2x2(vp = 11, fp = 34, fn = 2, vn = 294)
 ```

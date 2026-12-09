@@ -1,0 +1,6 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^stata$
+^docs$
+^LICENSE\.md$
+^README\.md$
