@@ -1,11 +1,18 @@
+
 # ==========================================================================
 # comprobacion.R - Validacion de epi2x2 en R (12 escenarios)
-# Grupo: X
+# Grupo: 2
 # Integrantes (apellidos, nombre - usuario de GitHub):
-#   - Apellidos, Nombre - usuario_github
+#   - Suano Gil, Claudia - clausuan
+#   - Robledillo Manotas, Daniel - danierobleman
+#   - García de Paz, Paula Cristina - paulacga
+#   - Valero de Bartolomé, Claudia - claudv02
+#   - Carmona García, Pablo - pcarmo04
+#   - Sánchez Escobar, Sara - sasanc17
 # Uso: ejecutar el script completo. Instala el paquete desde GitHub si falta,
 # corre los escenarios y guarda resultados_R.csv en el directorio de trabajo.
 # ==========================================================================
+
 
 if (!requireNamespace("epi2x2", quietly = TRUE)) {
   if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")

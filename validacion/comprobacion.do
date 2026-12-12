@@ -1,12 +1,16 @@
-* ==========================================================================
+*  ==========================================================================
 * comprobacion.do - Validacion de epi2x2 en Stata (12 escenarios)
-* Grupo: X
+* Grupo: 2
 * Integrantes (apellidos, nombre - usuario de GitHub):
-*   - Apellidos, Nombre - usuario_github
-* Uso: ejecutar el do-file completo. Instala el comando desde GitHub,
-* corre los escenarios y guarda resultados_Stata.csv y comprobacion_stata.log
-* en el directorio de trabajo.
+*   - Suano Gil, Claudia - clausuan
+*   - Robledillo Manotas, Daniel - danierobleman
+*   - García de Paz, Paula Cristina - paulacga
+*   - Valero de Bartolomé, Claudia - claudv02
+*   - Carmona García, Pablo - pcarmo04
+*   - Sánchez Escobar, Sara - sasanc17
+* Uso: ejecutar el script completo para correr los escenarios de validacion.
 * ==========================================================================
+
 
 version 14.0
 clear all
