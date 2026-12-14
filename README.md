@@ -294,7 +294,7 @@ El proyecto se ha desarrollado con Git y GitHub. El historial de commits permite
 |---|---|
 | Suano Gil, Claudia | [clausuan](https://github.com/clausuan) |
 | Robledillo Manotas, Daniel | [danierobleman](https://github.com/danierobleman) |
-| García de Paz, Paula Cristina | [paulacga](https://github.com/paulacga) |
+| García de Paz, Paula Cristina | [PaulaCristinaGDP](https://github.com/PaulaCristinaGDP) |
 | Valero de Bartolomé, Claudia | [claudv02](https://github.com/claudv02) |
 | Carmona García, Pablo | [pcarmo04](https://github.com/pcarmo04) |
 | Sánchez Escobar, Sara | [sasanc17](https://github.com/sasanc17) |
