@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  09dec2026}{...}
+{* *! version 0.1.1  14dec2026}{...}
 {title:Titulo}
 
 {phang}{bf:epi2x2} {hline 2} Indicadores de rendimiento diagnostico desde una tabla 2x2

@@ -1,4 +1,4 @@
-*! version 0.1.0  09dec2026
+*! version 0.1.1  14dec2026
 *! Indicadores de rendimiento diagnostico desde una tabla 2x2
 program define epi2x2, rclass
     version 14.0
@@ -19,6 +19,10 @@ program define epi2x2, rclass
     forvalues i = 1/4 {
         local nom : word `i' of `nombres'
         local tok : word `i' of `entradas'
+        if regexm(`"`tok'"', "^\.[a-z]?$") {
+            display as error "epi2x2: `nom' no puede ser un valor perdido"
+            exit 198
+        }
         capture confirm number `tok'
         if _rc {
             display as error "epi2x2: `nom' debe ser un numero (se recibio: `tok')"
