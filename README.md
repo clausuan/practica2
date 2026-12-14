@@ -225,8 +225,8 @@ La carpeta `validacion/` contiene los scripts y los resultados de las pruebas:
 
 | Archivo | Contenido |
 |---|---|
-| `comprobacion.R` | Ejecuta los 12 escenarios en R y guarda `resultados_R.csv` |
-| `comprobacion.do` | Ejecuta los mismos 12 escenarios en Stata y guarda `resultados_Stata.csv` y `comprobacion_stata.log` |
+| `comprobacion.R` | Ejecuta los 19 escenarios en R y guarda `resultados_R.csv` |
+| `comprobacion.do` | Ejecuta los mismos 19 escenarios en Stata y guarda `resultados_Stata.csv` y `comprobacion_stata.log` |
 | `comparacion.R` | Compara R y Stata a 4 decimales y guarda `comparacion_R_vs_Stata.csv` |
 | `validacion_externa.R` | Compara `epi2x2()` con `epiR::epi.tests()` y guarda `validacion_externa_epiR.csv` |
 | `escenarios.csv` | Lista de escenarios de prueba |
@@ -247,10 +247,17 @@ La carpeta `validacion/` contiene los scripts y los resultados de las pruebas:
 | 10 | Texto | "abc", 3, 2, 10 | Error |
 | 11 | Tabla balanceada | 10, 10, 10, 10 | OR = 1, LR = 1, Youden = 0 |
 | 12 | Recuentos grandes | 1 000 000, 2 000 000, 3 000 000, 4 000 000 | Resultados normales |
+| 13 | `VP + FN = 0` | 0, 5, 0, 10 | Sensibilidad, LR+, LR−, Youden y OR no definidos; aviso |
+| 14 | `VN + FP = 0` | 5, 0, 3, 0 | Especificidad, LR+, LR−, Youden y OR no definidos; aviso |
+| 15 | `VP + FP = 0` | 0, 0, 3, 10 | VPP, LR+ y OR no definidos; aviso |
+| 16 | `VN + FN = 0` | 5, 3, 0, 0 | VPN, LR− y OR no definidos; aviso |
+| 17 | Nivel de confianza del 90 % | 11, 34, 2, 294 (`conf_level = 0.90` / `level(90)`) | Resultados normales con IC al 90 % |
+| 18 | Nivel de confianza no válido | 11, 34, 2, 294 (`conf_level = 1.5` / `level(150)`) | Error |
+| 19 | Argumento mal formado | R: `vp = c(11, 12)`; Stata: solo 3 recuentos | Error |
 
 ### Comparación R frente a Stata
 
-En los 12 escenarios, R y Stata coinciden: los mismos casos dan error y los mismos indicadores quedan sin definir. En los 18 valores numéricos comparados (estimaciones y límites de IC), todos coinciden hasta el cuarto decimal. La mayor diferencia absoluta observada es del orden de 10⁻¹¹, debida solo a que Stata exporta 12 cifras significativas. El detalle está en `validacion/comparacion_R_vs_Stata.csv`.
+En los 19 escenarios, R y Stata coinciden: los mismos casos dan error y los mismos indicadores quedan sin definir. En cada escenario calculado se comparan 18 valores (estimaciones, límites de IC, LR+, LR− y Youden) y todos coinciden hasta el cuarto decimal. La mayor diferencia absoluta observada es del orden de 10⁻¹¹, debida solo a que Stata exporta 12 cifras significativas. El detalle está en `validacion/comparacion_R_vs_Stata.csv`.
 
 ### Referencia externa: `epiR`
 
@@ -285,7 +292,12 @@ El proyecto se ha desarrollado con Git y GitHub. El historial de commits permite
 
 | Apellidos, nombre | Usuario de GitHub |
 |---|---|
-| (por completar) | `@usuario` |
+| Suano Gil, Claudia | [clausuan](https://github.com/clausuan) |
+| Robledillo Manotas, Daniel | [danierobleman](https://github.com/danierobleman) |
+| García de Paz, Paula Cristina | [paulacga](https://github.com/paulacga) |
+| Valero de Bartolomé, Claudia | [claudv02](https://github.com/claudv02) |
+| Carmona García, Pablo | [pcarmo04](https://github.com/pcarmo04) |
+| Sánchez Escobar, Sara | [sasanc17](https://github.com/sasanc17) |
 
 Flujo de trabajo: `git pull` antes de empezar, cambios en archivos o secciones distintas para cada persona, y `git add`, `git commit` y `git push` al terminar.
 

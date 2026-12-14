@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 TU_NOMBRE_O_GRUPO
+Copyright (c) 2026 Claudia Suano Gil, Daniel Robledillo Manotas, Paula Cristina Garcia de Paz, Claudia Valero de Bartolome, Pablo Carmona Garcia, Sara Sanchez Escobar
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
