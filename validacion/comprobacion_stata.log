@@ -1,23 +1,57 @@
--------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\paula\Downloads\practica2_corregido\practica2\validacion\comprobacion_stata.log
+       log:  C:\Users\paula\Downloads\Nueva carpeta\comprobacio
+> n_stata.log
   log type:  text
- opened on:  14 Dec 2026, 09:13:25
+ opened on:  14 Dec 2026, 14:21:32
 
 . 
+. * -----------------------------------------------------------
+> ---------------
+. * Bloque 0. Instalacion desde GitHub (se desinstala antes cua
+> lquier version)
+. * -----------------------------------------------------------
+> ---------------
+. * Si la carpeta contiene una copia local de epi2x2.ado, Stata
+>  la usaria en
+. * lugar de la instalada desde GitHub: se detiene la ejecucion
+> .
+. capture confirm file "epi2x2.ado"
+
+. if _rc == 0 {
+.     display as error "Esta carpeta contiene epi2x2.ado: ejecu
+> ta el do-file en otra carpeta"
+.     log close
+.     exit 602
+. }
+
 . capture ado uninstall epi2x2
 
-. net install epi2x2, from("https://raw.githubusercontent.com/clausuan/practica2/main/stata/") replace
-checking epi2x2 consistency and verifying not already installed...
+. net install epi2x2, from("https://raw.githubusercontent.com/c
+> lausuan/practica2/main/stata/") replace
+checking epi2x2 consistency and verifying not already installed
+> ...
 installing into C:\Users\paula\ado\plus\...
 installation complete.
 
+. which epi2x2
+C:\Users\paula\ado\plus\e\epi2x2.ado
+*! version 0.1.1  14dec2026
+*! Indicadores de rendimiento diagnostico desde una tabla 2x2
+
 . 
+. * -----------------------------------------------------------
+> ---------------
+. * Bloque 1. Escenarios de prueba (los mismos que en comprobac
+> ion.R)
+. * -----------------------------------------------------------
+> ---------------
 . capture program drop _epi2x2_chk
 
 . program define _epi2x2_chk
   1.     args id desc vp fp fn vn opc
-  2.     display _n as text "--- Escenario `id' (`desc'): `vp' `fp' `fn' `vn' `opc'"
+  2.     display _n as text "--- Escenario `id' (`desc'): `vp' 
+> `fp' `fn' `vn' `opc'"
   3.     if `"`opc'"' != "" {
   4.         capture noisily epi2x2 `vp' `fp' `fn' `vn', `opc'
   5.     }
@@ -25,26 +59,44 @@ installation complete.
   7.         capture noisily epi2x2 `vp' `fp' `fn' `vn'
   8.     }
   9.     local rc = _rc
- 10.     local estado "ok"
- 11.     if `rc' != 0 local estado "error"
- 12.     file write fh "`id',`desc',`vp',`fp',`fn',`vn',`estado',`rc'"
- 13.     foreach s in sens sens_lb sens_ub spec spec_lb spec_ub ppv ppv_lb ppv_ub npv npv_lb npv_ub lr_pos lr_neg o
-> r or_lb or_ub youden {
- 14.         if `rc' == 0 {
- 15.             file write fh "," %18.12g (r(`s'))
- 16.         }
- 17.         else {
- 18.             file write fh ","
- 19.         }
- 20.     }
- 21.     file write fh _n
- 22. end
+ 10. 
+.     * Mismo criterio que en R: "aviso" si algun estimador pun
+> tual no esta definido
+.     local estado "ok"
+ 11.     if `rc' != 0 {
+ 12.         local estado "error"
+ 13.     }
+ 14.     else {
+ 15.         foreach s in sens spec ppv npv lr_pos lr_neg or yo
+> uden {
+ 16.             if missing(r(`s')) local estado "aviso"
+ 17.         }
+ 18.     }
+ 19. 
+.     file write fh "`id',`desc',`vp',`fp',`fn',`vn',`estado',`
+> rc'"
+ 20.     foreach s in sens sens_lb sens_ub spec spec_lb spec_ub
+>  ppv ppv_lb ppv_ub npv npv_lb npv_ub lr_pos lr_neg or or_lb o
+> r_ub youden {
+ 21.         if `rc' == 0 {
+ 22.             * 17 cifras significativas: precision completa
+>  de doble precision
+.             file write fh "," %24.17g (r(`s'))
+ 23.         }
+ 24.         else {
+ 25.             file write fh ","
+ 26.         }
+ 27.     }
+ 28.     file write fh _n
+ 29. end
 
 . 
 . file open fh using "resultados_Stata.csv", write replace
+(file resultados_Stata.csv not found)
 
-. file write fh "id,descripcion,vp,fp,fn,vn,estado,rc,sens,sens_lb,sens_ub,spec,spec_lb,spec_ub,ppv,ppv_lb,ppv_ub,n
-> pv,npv_lb,npv_ub,lr_pos,lr_neg,or,or_lb,or_ub,youden" _n
+. file write fh "id,descripcion,vp,fp,fn,vn,estado,rc,sens,sens
+> _lb,sens_ub,spec,spec_lb,spec_ub,ppv,ppv_lb,ppv_ub,npv,npv_lb
+> ,npv_ub,lr_pos,lr_neg,or,or_lb,or_ub,youden" _n
 
 . 
 . _epi2x2_chk 1  caso_clinico_comun 11 34 2 294
@@ -73,7 +125,8 @@ Youden (J)             0.7425             .           .
 . _epi2x2_chk 2  vp_cero 0 5 3 10
 
 --- Escenario 2 (vp_cero): 0 5 3 10 
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -98,7 +151,8 @@ Youden (J)            -0.3333             .           .
 
 --- Escenario 3 (fp_cero): 5 0 3 10 
 Aviso: LR+ no definida (FP = 0: denominador cero).
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -122,7 +176,8 @@ Youden (J)             0.6250             .           .
 . _epi2x2_chk 4  fn_cero 5 3 0 10
 
 --- Escenario 4 (fn_cero): 5 3 0 10 
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -147,7 +202,8 @@ Youden (J)             0.7692             .           .
 
 --- Escenario 5 (vn_cero): 5 3 2 0 
 Aviso: LR- no definida (VN = 0: especificidad cero).
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -186,7 +242,7 @@ epi2x2: vp debe ser un numero entero
 . _epi2x2_chk 9  perdido . 3 2 10
 
 --- Escenario 9 (perdido): . 3 2 10 
-epi2x2: vp debe ser un numero (se recibio: .)
+epi2x2: vp no puede ser un valor perdido
 
 . _epi2x2_chk 10 texto abc 3 2 10
 
@@ -216,9 +272,11 @@ OR (Woolf)             1.0000        0.2895      3.4542
 Youden (J)             0.0000             .           .
 --------------------------------------------------------------
 
-. _epi2x2_chk 12 recuentos_grandes 1000000 2000000 3000000 4000000
+. _epi2x2_chk 12 recuentos_grandes 1000000 2000000 3000000 4000
+> 000
 
---- Escenario 12 (recuentos_grandes): 1000000 2000000 3000000 4000000 
+--- Escenario 12 (recuentos_grandes): 1000000 2000000 3000000 4
+> 000000 
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -243,8 +301,10 @@ Youden (J)            -0.0833             .           .
 
 --- Escenario 13 (sens_no_definida): 0 5 0 10 
 Aviso: sensibilidad no definida (VP + FN = 0).
-Aviso: LR+ y LR- no definidas (sensibilidad o especificidad no definida).
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: LR+ y LR- no definidas (sensibilidad o especificidad no 
+> definida).
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 Aviso: indice de Youden no definido.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
@@ -270,8 +330,10 @@ Youden (J)                  .             .           .
 
 --- Escenario 14 (spec_no_definida): 5 0 3 0 
 Aviso: especificidad no definida (VN + FP = 0).
-Aviso: LR+ y LR- no definidas (sensibilidad o especificidad no definida).
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: LR+ y LR- no definidas (sensibilidad o especificidad no 
+> definida).
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 Aviso: indice de Youden no definido.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
@@ -298,7 +360,8 @@ Youden (J)                  .             .           .
 --- Escenario 15 (vpp_no_definido): 0 0 3 10 
 Aviso: VPP no definido (VP + FP = 0).
 Aviso: LR+ no definida (FP = 0: denominador cero).
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -324,7 +387,8 @@ Youden (J)             0.0000             .           .
 --- Escenario 16 (vpn_no_definido): 5 3 0 0 
 Aviso: VPN no definido (VN + FN = 0).
 Aviso: LR- no definida (VN = 0: especificidad cero).
-Aviso: OR no definido (alguna celda es 0); no se aplica correccion.
+Aviso: OR no definido (alguna celda es 0); no se aplica correcc
+> ion.
 
 Tabla 2x2 (filas: prueba; columnas: condicion real)
                  D+        D-
@@ -382,13 +446,269 @@ epi2x2: se requieren exactamente 4 recuentos (vp fp fn vn)
 . 
 . file close fh
 
-. display _n as text "Resultados completos guardados en resultados_Stata.csv"
+. 
+. * -----------------------------------------------------------
+> ---------------
+. * Bloque 2. Contraste con comandos nativos de Stata
+. *   - Proporciones: cii proportions n x, wilson. Esta sintaxi
+> s existe desde
+. *     Stata 14.1, por eso se ejecuta con el prefijo "version 
+> 14.1:" (el resto
+. *     del do-file esta en version 14.0). Devuelve r(proportio
+> n), r(lb), r(ub).
+. *   - OR: cci con casos = D+ y expuestos = T+, es decir, cci 
+> VP FN FP VN, woolf
+. * -----------------------------------------------------------
+> ---------------
+. capture program drop _cmp
 
-Resultados completos guardados en resultados_Stata.csv
+. program define _cmp
+  1.     args t ind mio ref
+  2.     local ok = (round(`mio', 0.0001) == round(`ref', 0.000
+> 1))
+  3.     file write fc "`t',`ind'," %24.17g (`mio') "," %24.17g
+>  (`ref') ",`ok'" _n
+  4.     display as text "Tabla `t'  " %-8s "`ind'" "  epi2x2 =
+>  " as result %10.4f `mio' ///
+>         as text "   Stata = " as result %10.4f `ref' as text 
+> cond(`ok', "   OK", "   REVISAR")
+  5. end
+
+. 
+. file open fc using "contraste_Stata_nativo.csv", write replac
+> e
+(file contraste_Stata_nativo.csv not found)
+
+. file write fc "tabla,indicador,epi2x2,stata_nativo,coincide_4
+> dec" _n
+
+. 
+. local t = 0
+
+. foreach tab in "11 34 2 294" "10 10 10 10" "30 10 5 100" "3 2
+>  1 50" "5 40 15 300" {
+  2.     local ++t
+  3.     tokenize `tab'
+  4.     local a `1'
+  5.     local b `2'
+  6.     local c `3'
+  7.     local d `4'
+  8.     display _n as text "=== Tabla `t': VP=`a' FP=`b' FN=`c
+> ' VN=`d' ==="
+  9. 
+.     quietly epi2x2 `a' `b' `c' `d'
+ 10.     foreach s in sens sens_lb sens_ub spec spec_lb spec_ub
+>  ppv ppv_lb ppv_ub npv npv_lb npv_ub or or_lb or_ub {
+ 11.         scalar e_`s' = r(`s')
+ 12.     }
+ 13. 
+.     version 14.1: quietly cii proportions `=`a'+`c'' `a', wil
+> son
+ 14.     _cmp `t' sens    e_sens    r(proportion)
+ 15.     _cmp `t' sens_lb e_sens_lb r(lb)
+ 16.     _cmp `t' sens_ub e_sens_ub r(ub)
+ 17. 
+.     version 14.1: quietly cii proportions `=`d'+`b'' `d', wil
+> son
+ 18.     _cmp `t' spec    e_spec    r(proportion)
+ 19.     _cmp `t' spec_lb e_spec_lb r(lb)
+ 20.     _cmp `t' spec_ub e_spec_ub r(ub)
+ 21. 
+.     version 14.1: quietly cii proportions `=`a'+`b'' `a', wil
+> son
+ 22.     _cmp `t' ppv     e_ppv     r(proportion)
+ 23.     _cmp `t' ppv_lb  e_ppv_lb  r(lb)
+ 24.     _cmp `t' ppv_ub  e_ppv_ub  r(ub)
+ 25. 
+.     version 14.1: quietly cii proportions `=`d'+`c'' `d', wil
+> son
+ 26.     _cmp `t' npv     e_npv     r(proportion)
+ 27.     _cmp `t' npv_lb  e_npv_lb  r(lb)
+ 28.     _cmp `t' npv_ub  e_npv_ub  r(ub)
+ 29. 
+.     quietly cci `a' `c' `b' `d', woolf
+ 30.     _cmp `t' or      e_or      r(or)
+ 31.     _cmp `t' or_lb   e_or_lb   r(lb_or)
+ 32.     _cmp `t' or_ub   e_or_ub   r(ub_or)
+ 33. }
+
+=== Tabla 1: VP=11 FP=34 FN=2 VN=294 ===
+Tabla 1  sens      epi2x2 =     0.8462   Stata =     0.8462   O
+> K
+Tabla 1  sens_lb   epi2x2 =     0.5777   Stata =     0.5777   O
+> K
+Tabla 1  sens_ub   epi2x2 =     0.9567   Stata =     0.9567   O
+> K
+Tabla 1  spec      epi2x2 =     0.8963   Stata =     0.8963   O
+> K
+Tabla 1  spec_lb   epi2x2 =     0.8586   Stata =     0.8586   O
+> K
+Tabla 1  spec_ub   epi2x2 =     0.9249   Stata =     0.9249   O
+> K
+Tabla 1  ppv       epi2x2 =     0.2444   Stata =     0.2444   O
+> K
+Tabla 1  ppv_lb    epi2x2 =     0.1424   Stata =     0.1424   O
+> K
+Tabla 1  ppv_ub    epi2x2 =     0.3867   Stata =     0.3867   O
+> K
+Tabla 1  npv       epi2x2 =     0.9932   Stata =     0.9932   O
+> K
+Tabla 1  npv_lb    epi2x2 =     0.9757   Stata =     0.9757   O
+> K
+Tabla 1  npv_ub    epi2x2 =     0.9981   Stata =     0.9981   O
+> K
+Tabla 1  or        epi2x2 =    47.5588   Stata =    47.5588   O
+> K
+Tabla 1  or_lb     epi2x2 =    10.1155   Stata =    10.1155   O
+> K
+Tabla 1  or_ub     epi2x2 =   223.6026   Stata =   223.6026   O
+> K
+
+=== Tabla 2: VP=10 FP=10 FN=10 VN=10 ===
+Tabla 2  sens      epi2x2 =     0.5000   Stata =     0.5000   O
+> K
+Tabla 2  sens_lb   epi2x2 =     0.2993   Stata =     0.2993   O
+> K
+Tabla 2  sens_ub   epi2x2 =     0.7007   Stata =     0.7007   O
+> K
+Tabla 2  spec      epi2x2 =     0.5000   Stata =     0.5000   O
+> K
+Tabla 2  spec_lb   epi2x2 =     0.2993   Stata =     0.2993   O
+> K
+Tabla 2  spec_ub   epi2x2 =     0.7007   Stata =     0.7007   O
+> K
+Tabla 2  ppv       epi2x2 =     0.5000   Stata =     0.5000   O
+> K
+Tabla 2  ppv_lb    epi2x2 =     0.2993   Stata =     0.2993   O
+> K
+Tabla 2  ppv_ub    epi2x2 =     0.7007   Stata =     0.7007   O
+> K
+Tabla 2  npv       epi2x2 =     0.5000   Stata =     0.5000   O
+> K
+Tabla 2  npv_lb    epi2x2 =     0.2993   Stata =     0.2993   O
+> K
+Tabla 2  npv_ub    epi2x2 =     0.7007   Stata =     0.7007   O
+> K
+Tabla 2  or        epi2x2 =     1.0000   Stata =     1.0000   O
+> K
+Tabla 2  or_lb     epi2x2 =     0.2895   Stata =     0.2895   O
+> K
+Tabla 2  or_ub     epi2x2 =     3.4542   Stata =     3.4542   O
+> K
+
+=== Tabla 3: VP=30 FP=10 FN=5 VN=100 ===
+Tabla 3  sens      epi2x2 =     0.8571   Stata =     0.8571   O
+> K
+Tabla 3  sens_lb   epi2x2 =     0.7062   Stata =     0.7062   O
+> K
+Tabla 3  sens_ub   epi2x2 =     0.9374   Stata =     0.9374   O
+> K
+Tabla 3  spec      epi2x2 =     0.9091   Stata =     0.9091   O
+> K
+Tabla 3  spec_lb   epi2x2 =     0.8407   Stata =     0.8407   O
+> K
+Tabla 3  spec_ub   epi2x2 =     0.9499   Stata =     0.9499   O
+> K
+Tabla 3  ppv       epi2x2 =     0.7500   Stata =     0.7500   O
+> K
+Tabla 3  ppv_lb    epi2x2 =     0.5981   Stata =     0.5981   O
+> K
+Tabla 3  ppv_ub    epi2x2 =     0.8581   Stata =     0.8581   O
+> K
+Tabla 3  npv       epi2x2 =     0.9524   Stata =     0.9524   O
+> K
+Tabla 3  npv_lb    epi2x2 =     0.8933   Stata =     0.8933   O
+> K
+Tabla 3  npv_ub    epi2x2 =     0.9795   Stata =     0.9795   O
+> K
+Tabla 3  or        epi2x2 =    60.0000   Stata =    60.0000   O
+> K
+Tabla 3  or_lb     epi2x2 =    19.0280   Stata =    19.0280   O
+> K
+Tabla 3  or_ub     epi2x2 =   189.1951   Stata =   189.1951   O
+> K
+
+=== Tabla 4: VP=3 FP=2 FN=1 VN=50 ===
+Tabla 4  sens      epi2x2 =     0.7500   Stata =     0.7500   O
+> K
+Tabla 4  sens_lb   epi2x2 =     0.3006   Stata =     0.3006   O
+> K
+Tabla 4  sens_ub   epi2x2 =     0.9544   Stata =     0.9544   O
+> K
+Tabla 4  spec      epi2x2 =     0.9615   Stata =     0.9615   O
+> K
+Tabla 4  spec_lb   epi2x2 =     0.8702   Stata =     0.8702   O
+> K
+Tabla 4  spec_ub   epi2x2 =     0.9894   Stata =     0.9894   O
+> K
+Tabla 4  ppv       epi2x2 =     0.6000   Stata =     0.6000   O
+> K
+Tabla 4  ppv_lb    epi2x2 =     0.2307   Stata =     0.2307   O
+> K
+Tabla 4  ppv_ub    epi2x2 =     0.8824   Stata =     0.8824   O
+> K
+Tabla 4  npv       epi2x2 =     0.9804   Stata =     0.9804   O
+> K
+Tabla 4  npv_lb    epi2x2 =     0.8970   Stata =     0.8970   O
+> K
+Tabla 4  npv_ub    epi2x2 =     0.9965   Stata =     0.9965   O
+> K
+Tabla 4  or        epi2x2 =    75.0000   Stata =    75.0000   O
+> K
+Tabla 4  or_lb     epi2x2 =     5.2031   Stata =     5.2031   O
+> K
+Tabla 4  or_ub     epi2x2 =  1081.0931   Stata =  1081.0931   O
+> K
+
+=== Tabla 5: VP=5 FP=40 FN=15 VN=300 ===
+Tabla 5  sens      epi2x2 =     0.2500   Stata =     0.2500   O
+> K
+Tabla 5  sens_lb   epi2x2 =     0.1119   Stata =     0.1119   O
+> K
+Tabla 5  sens_ub   epi2x2 =     0.4687   Stata =     0.4687   O
+> K
+Tabla 5  spec      epi2x2 =     0.8824   Stata =     0.8824   O
+> K
+Tabla 5  spec_lb   epi2x2 =     0.8438   Stata =     0.8438   O
+> K
+Tabla 5  spec_ub   epi2x2 =     0.9124   Stata =     0.9124   O
+> K
+Tabla 5  ppv       epi2x2 =     0.1111   Stata =     0.1111   O
+> K
+Tabla 5  ppv_lb    epi2x2 =     0.0484   Stata =     0.0484   O
+> K
+Tabla 5  ppv_ub    epi2x2 =     0.2350   Stata =     0.2350   O
+> K
+Tabla 5  npv       epi2x2 =     0.9524   Stata =     0.9524   O
+> K
+Tabla 5  npv_lb    epi2x2 =     0.9229   Stata =     0.9229   O
+> K
+Tabla 5  npv_ub    epi2x2 =     0.9709   Stata =     0.9709   O
+> K
+Tabla 5  or        epi2x2 =     2.5000   Stata =     2.5000   O
+> K
+Tabla 5  or_lb     epi2x2 =     0.8622   Stata =     0.8622   O
+> K
+Tabla 5  or_ub     epi2x2 =     7.2487   Stata =     7.2487   O
+> K
+
+. file close fc
+
+. 
+. display _n as text "Guardados: resultados_Stata.csv, contrast
+> e_Stata_nativo.csv y comprobacion_stata.log"
+
+Guardados: resultados_Stata.csv, contraste_Stata_nativo.csv y c
+> omprobacion_stata.log
+
+. display as text "Siguiente paso: ejecutar comprobacion.R en e
+> sta misma carpeta."
+Siguiente paso: ejecutar comprobacion.R en esta misma carpeta.
 
 . log close
       name:  <unnamed>
-       log:  C:\Users\paula\Downloads\practica2_corregido\practica2\validacion\comprobacion_stata.log
+       log:  C:\Users\paula\Downloads\Nueva carpeta\comprobacio
+> n_stata.log
   log type:  text
- closed on:  14 Dec 2026, 09:13:26
--------------------------------------------------------------------------------------------------------------------
+ closed on:  14 Dec 2026, 14:21:33
+---------------------------------------------------------------
