@@ -1,6 +1,6 @@
 
 # ==========================================================================
-# comprobacion.R - Validacion de epi2x2 en R (12 escenarios)
+# comprobacion.R - Validacion de epi2x2 en R (19 escenarios)
 # Grupo: 2
 # Integrantes (apellidos, nombre - usuario de GitHub):
 #   - Suano Gil, Claudia - clausuan
@@ -20,7 +20,7 @@ if (!requireNamespace("epi2x2", quietly = TRUE)) {
 }
 library(epi2x2)
 
-# Escenarios (los mismos que en comprobacion.do y tests/escenarios.csv)
+# Escenarios (los mismos que en comprobacion.do y escenarios.csv)
 escenarios <- list(
   list(id = 1,  desc = "caso_clinico_comun",  args = list(11, 34, 2, 294)),
   list(id = 2,  desc = "vp_cero",             args = list(0, 5, 3, 10)),
@@ -33,7 +33,15 @@ escenarios <- list(
   list(id = 9,  desc = "perdido",             args = list(NA, 3, 2, 10)),
   list(id = 10, desc = "texto",               args = list("abc", 3, 2, 10)),
   list(id = 11, desc = "balanceada",          args = list(10, 10, 10, 10)),
-  list(id = 12, desc = "recuentos_grandes",   args = list(1e6, 2e6, 3e6, 4e6))
+  list(id = 12, desc = "recuentos_grandes",   args = list(1e6, 2e6, 3e6, 4e6)),
+  list(id = 13, desc = "sens_no_definida",    args = list(0, 5, 0, 10)),
+  list(id = 14, desc = "spec_no_definida",    args = list(5, 0, 3, 0)),
+  list(id = 15, desc = "vpp_no_definido",     args = list(0, 0, 3, 10)),
+  list(id = 16, desc = "vpn_no_definido",     args = list(5, 3, 0, 0)),
+  list(id = 17, desc = "nivel_90",            args = list(11, 34, 2, 294, conf_level = 0.90)),
+  list(id = 18, desc = "nivel_invalido",      args = list(11, 34, 2, 294, conf_level = 1.5)),
+  # En R se pasa un vector en vp; en Stata, solo 3 recuentos (ver comprobacion.do)
+  list(id = 19, desc = "argumento_mal_formado", args = list(c(11, 12), 34, 2, 294))
 )
 
 nombres <- c("sens", "sens_lb", "sens_ub", "spec", "spec_lb", "spec_ub",
@@ -68,9 +76,10 @@ ejecutar <- function(e) {
       v("or", "estimador"),             v("or", "ic_inf"),             v("or", "ic_sup"),
       v("youden", "estimador"))
   }
+  txt <- function(x) paste(as.character(x), collapse = " ")
   data.frame(id = e$id, descripcion = e$desc,
-             vp = as.character(e$args[[1]]), fp = as.character(e$args[[2]]),
-             fn = as.character(e$args[[3]]), vn = as.character(e$args[[4]]),
+             vp = txt(e$args[[1]]), fp = txt(e$args[[2]]),
+             fn = txt(e$args[[3]]), vn = txt(e$args[[4]]),
              estado = estado, mensaje = mensaje, t(fila),
              stringsAsFactors = FALSE, row.names = NULL)
 }

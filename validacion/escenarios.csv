@@ -1,13 +1,20 @@
-id,vp,fp,fn,vn,esperado,descripcion
-1,11,34,2,294,ok,caso clinico comun
-2,0,5,3,10,definido_parcial,VP=0
-3,5,0,3,10,definido_parcial,FP=0 (LR+ e OR indefinidos o corregidos)
-4,5,3,0,10,definido_parcial,FN=0
-5,5,3,2,0,definido_parcial,VN=0
-6,0,0,0,0,error_o_NA,tabla vacia
-7,-1,3,2,10,error,negativo
-8,1.5,3,2,10,error,no entero
-9,NA,3,2,10,error,valor perdido
-10,abc,3,2,10,error,texto
-11,10,10,10,10,ok,tabla balanceada
-12,1000000,2000000,3000000,4000000,ok,recuentos grandes
+id,vp,fp,fn,vn,opcion,esperado,descripcion
+1,11,34,2,294,,ok,caso clinico comun
+2,0,5,3,10,,aviso,VP=0: OR no definido
+3,5,0,3,10,,aviso,FP=0: LR+ y OR no definidos
+4,5,3,0,10,,aviso,FN=0: OR no definido
+5,5,3,2,0,,aviso,VN=0: LR- y OR no definidos
+6,0,0,0,0,,error,tabla vacia
+7,-1,3,2,10,,error,negativo
+8,1.5,3,2,10,,error,no entero
+9,NA,3,2,10,,error,valor perdido (NA en R; . en Stata)
+10,abc,3,2,10,,error,texto
+11,10,10,10,10,,ok,tabla balanceada (OR=1; LR=1; Youden=0)
+12,1000000,2000000,3000000,4000000,,ok,recuentos grandes
+13,0,5,0,10,,aviso,VP+FN=0: sensibilidad; LR+; LR-; Youden y OR no definidos
+14,5,0,3,0,,aviso,VN+FP=0: especificidad; LR+; LR-; Youden y OR no definidos
+15,0,0,3,10,,aviso,VP+FP=0: VPP; LR+ y OR no definidos
+16,5,3,0,0,,aviso,VN+FN=0: VPN; LR- y OR no definidos
+17,11,34,2,294,nivel 90%,ok,caso clinico con IC al 90%
+18,11,34,2,294,nivel 150%,error,nivel de confianza fuera de rango
+19,11 12 / (falta vn),34,2,294,,error,argumento mal formado (vector en R; 3 recuentos en Stata)
