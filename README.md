@@ -296,7 +296,7 @@ source("comprobacion.R")
 
 ## 9. Autores y control de versiones
 
-El proyecto se ha desarrollado con Git y GitHub. El historial de commits permite ver la evolución del trabajo y las aportaciones de cada integrante, con su propia cuenta.
+El proyecto se ha desarrollado con Git y GitHub. El historial de commits permite ver la evolución del trabajo.
 
 | Apellidos, nombre | Usuario de GitHub |
 |---|---|
@@ -307,18 +307,11 @@ El proyecto se ha desarrollado con Git y GitHub. El historial de commits permite
 | Carmona García, Pablo | [pcarmo04](https://github.com/pcarmo04) |
 | Sánchez Escobar, Sara | [sasanc17](https://github.com/sasanc17) |
 
-Flujo de trabajo: cada integrante trabajó con su propia cuenta, desde Git en el ordenador (`git pull` antes de empezar; `git add`, `git commit` y `git push` al terminar) o desde la interfaz web de GitHub. Para evitar conflictos, cada cambio afectaba a archivos o secciones distintas.
+Flujo de trabajo: se trabajó desde Git en el ordenador (`git pull` antes de empezar; `git add`, `git commit` y `git push` al terminar) o desde la interfaz web de GitHub. Para evitar conflictos, cada cambio afectaba a archivos o secciones distintas.
 
-Reparto del trabajo:
+El trabajo se repartió por bloques (paquete de R, comando de Stata, scripts de validación y documentación) y los cambios se subieron al repositorio en nombre del grupo, en la fase final principalmente desde una misma cuenta.
 
-- **Claudia Suano:** estructura del repositorio, paquete de R, primera versión del comando de Stata, scripts de validación y README.
-- **Daniel Robledillo:** revisión de los scripts de comprobación en R y Stata y actualización final del README.
-- **Paula Cristina García:** autoría y licencia, escenarios 13 a 19 y ejecución de la validación completa.
-- **Pablo Carmona:** versión 0.1.1 del comando de Stata (detección del valor perdido).
-- **Sara Sánchez:** do-file de comprobación definitivo (exportación con 17 cifras, avisos y contraste con `cii`/`cci`).
-- **Claudia Valero:** script maestro de comprobación en R.
-
-El primer commit de Daniel se registró con un correo mal configurado (`danierobleman@gmail`), por lo que GitHub no lo asocia a su cuenta; los commits posteriores sí están asociados.
+Uno de los primeros commits se registró con un correo mal configurado (`danierobleman@gmail`), por lo que GitHub no lo asocia a ninguna cuenta.
 
 ## 10. Referencias
 
