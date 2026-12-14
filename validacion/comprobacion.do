@@ -10,8 +10,9 @@
 *   - Sánchez Escobar, Sara - sasanc17
 *
 * Uso (paso 1 de 2):
-*   1. Fijar como directorio de trabajo una carpeta vacia (File > Change
-*      working directory) y ejecutar este do-file completo.
+*   1. Fijar como directorio de trabajo una carpeta que NO contenga
+*      epi2x2.ado (File > Change working directory) y ejecutar este
+*      do-file completo. Asi se usa la version instalada desde GitHub.
 *   2. Despues, ejecutar comprobacion.R EN LA MISMA CARPETA: lee los
 *      resultados de Stata, compara R vs Stata y contrasta con epiR.
 *
@@ -31,6 +32,14 @@ log using "comprobacion_stata.log", replace text
 * --------------------------------------------------------------------------
 * Bloque 0. Instalacion desde GitHub (se desinstala antes cualquier version)
 * --------------------------------------------------------------------------
+* Si la carpeta contiene una copia local de epi2x2.ado, Stata la usaria en
+* lugar de la instalada desde GitHub: se detiene la ejecucion.
+capture confirm file "epi2x2.ado"
+if _rc == 0 {
+    display as error "Esta carpeta contiene epi2x2.ado: ejecuta el do-file en otra carpeta"
+    log close
+    exit 602
+}
 capture ado uninstall epi2x2
 net install epi2x2, from("https://raw.githubusercontent.com/clausuan/practica2/main/stata/") replace
 which epi2x2
@@ -102,7 +111,8 @@ file close fh
 
 * --------------------------------------------------------------------------
 * Bloque 2. Contraste con comandos nativos de Stata
-*   - Proporciones: cii proportions n x, wilson
+*   - Proporciones: cii n x, wilson (sintaxis de version 14.0, que devuelve
+*     r(mean), r(lb) y r(ub); la forma "cii proportions" requiere 14.1)
 *   - OR: cci con casos = D+ y expuestos = T+, es decir, cci VP FN FP VN, woolf
 * --------------------------------------------------------------------------
 capture program drop _cmp
@@ -132,23 +142,23 @@ foreach tab in "11 34 2 294" "10 10 10 10" "30 10 5 100" "3 2 1 50" "5 40 15 300
         scalar e_`s' = r(`s')
     }
 
-    quietly cii proportions `=`a'+`c'' `a', wilson
-    _cmp `t' sens    e_sens    r(proportion)
+    quietly cii `=`a'+`c'' `a', wilson
+    _cmp `t' sens    e_sens    r(mean)
     _cmp `t' sens_lb e_sens_lb r(lb)
     _cmp `t' sens_ub e_sens_ub r(ub)
 
-    quietly cii proportions `=`d'+`b'' `d', wilson
-    _cmp `t' spec    e_spec    r(proportion)
+    quietly cii `=`d'+`b'' `d', wilson
+    _cmp `t' spec    e_spec    r(mean)
     _cmp `t' spec_lb e_spec_lb r(lb)
     _cmp `t' spec_ub e_spec_ub r(ub)
 
-    quietly cii proportions `=`a'+`b'' `a', wilson
-    _cmp `t' ppv     e_ppv     r(proportion)
+    quietly cii `=`a'+`b'' `a', wilson
+    _cmp `t' ppv     e_ppv     r(mean)
     _cmp `t' ppv_lb  e_ppv_lb  r(lb)
     _cmp `t' ppv_ub  e_ppv_ub  r(ub)
 
-    quietly cii proportions `=`d'+`c'' `d', wilson
-    _cmp `t' npv     e_npv     r(proportion)
+    quietly cii `=`d'+`c'' `d', wilson
+    _cmp `t' npv     e_npv     r(mean)
     _cmp `t' npv_lb  e_npv_lb  r(lb)
     _cmp `t' npv_ub  e_npv_ub  r(ub)
 
