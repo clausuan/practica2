@@ -257,7 +257,7 @@ La carpeta `validacion/` contiene los scripts y los resultados de las pruebas:
 
 ### Comparación R frente a Stata
 
-En los 19 escenarios, R y Stata coinciden: los mismos casos dan error y los mismos indicadores quedan sin definir. En cada escenario calculado se comparan 18 valores (estimaciones, límites de IC, LR+, LR− y Youden) y todos coinciden hasta el cuarto decimal. La mayor diferencia absoluta observada es del orden de 10⁻¹¹, debida solo a que Stata exporta 12 cifras significativas. El detalle está en `validacion/comparacion_R_vs_Stata.csv`.
+En los 19 escenarios, R y Stata coinciden: los mismos casos dan error y los mismos indicadores quedan sin definir. En cada escenario calculado se comparan 18 valores (estimaciones, límites de IC, LR+, LR− y Youden) y todos coinciden hasta el cuarto decimal. La mayor diferencia absoluta observada es de 2,7·10⁻¹⁰ (escenario 17, IC al 90 %), debida solo a que Stata exporta 12 cifras significativas. El detalle está en `validacion/comparacion_R_vs_Stata.csv`.
 
 ### Referencia externa: `epiR`
 
