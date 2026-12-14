@@ -111,8 +111,9 @@ file close fh
 
 * --------------------------------------------------------------------------
 * Bloque 2. Contraste con comandos nativos de Stata
-*   - Proporciones: cii n x, wilson (sintaxis de version 14.0, que devuelve
-*     r(mean), r(lb) y r(ub); la forma "cii proportions" requiere 14.1)
+*   - Proporciones: cii proportions n x, wilson. Esta sintaxis existe desde
+*     Stata 14.1, por eso se ejecuta con el prefijo "version 14.1:" (el resto
+*     del do-file esta en version 14.0). Devuelve r(proportion), r(lb), r(ub).
 *   - OR: cci con casos = D+ y expuestos = T+, es decir, cci VP FN FP VN, woolf
 * --------------------------------------------------------------------------
 capture program drop _cmp
@@ -142,23 +143,23 @@ foreach tab in "11 34 2 294" "10 10 10 10" "30 10 5 100" "3 2 1 50" "5 40 15 300
         scalar e_`s' = r(`s')
     }
 
-    quietly cii `=`a'+`c'' `a', wilson
-    _cmp `t' sens    e_sens    r(mean)
+    version 14.1: quietly cii proportions `=`a'+`c'' `a', wilson
+    _cmp `t' sens    e_sens    r(proportion)
     _cmp `t' sens_lb e_sens_lb r(lb)
     _cmp `t' sens_ub e_sens_ub r(ub)
 
-    quietly cii `=`d'+`b'' `d', wilson
-    _cmp `t' spec    e_spec    r(mean)
+    version 14.1: quietly cii proportions `=`d'+`b'' `d', wilson
+    _cmp `t' spec    e_spec    r(proportion)
     _cmp `t' spec_lb e_spec_lb r(lb)
     _cmp `t' spec_ub e_spec_ub r(ub)
 
-    quietly cii `=`a'+`b'' `a', wilson
-    _cmp `t' ppv     e_ppv     r(mean)
+    version 14.1: quietly cii proportions `=`a'+`b'' `a', wilson
+    _cmp `t' ppv     e_ppv     r(proportion)
     _cmp `t' ppv_lb  e_ppv_lb  r(lb)
     _cmp `t' ppv_ub  e_ppv_ub  r(ub)
 
-    quietly cii `=`d'+`c'' `d', wilson
-    _cmp `t' npv     e_npv     r(mean)
+    version 14.1: quietly cii proportions `=`d'+`c'' `d', wilson
+    _cmp `t' npv     e_npv     r(proportion)
     _cmp `t' npv_lb  e_npv_lb  r(lb)
     _cmp `t' npv_ub  e_npv_ub  r(ub)
 
