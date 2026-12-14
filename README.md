@@ -10,7 +10,7 @@
 - un **paquete de R** (`epi2x2`), instalable desde GitHub;
 - un **comando de Stata** (`epi2x2`), instalable con `net install`.
 
-Ambas implementaciones reciben los cuatro recuentos de la tabla y devuelven los mismos indicadores. Sus resultados coinciden hasta el cuarto decimal y se han contrastado con una referencia externa (`epiR`).
+Ambas implementaciones reciben los cuatro recuentos de la tabla y devuelven los mismos indicadores. Sus resultados coinciden hasta el cuarto decimal y se han contrastado con una referencia externa (`epiR`) y con los comandos nativos de Stata (`cii` y `cci`).
 
 La tabla de entrada es:
 
@@ -217,6 +217,7 @@ IC         = exp( log(OR) ± z · SE(log OR) )
 
 - No se aplica ninguna corrección de continuidad (como Haldane-Anscombe), para no alterar las estimaciones. Cuando una medida no está definida, se informa en lugar de modificar los datos.
 - Se devuelve un valor perdido en lugar de `Inf`, para que la salida sea finita y común a R y Stata. En algunas tablas, el valor matemático ampliado de una LR sería infinito.
+- Si alguna celda es 0, el OR se devuelve completo como no definido. Cuando VP = 0 o VN = 0 la estimación puntual valdría 0, pero el intervalo de Woolf exige log(OR) y no puede calcularse; se prefiere no dar una estimación sin intervalo. `epiR` devuelve en ese caso OR = 0 con límite superior no definido (ver apartado 8).
 - R emite un aviso general (`Algún indicador no está definido`). Stata indica además cuál es el indicador afectado. El comportamiento es el mismo.
 
 ## 8. Pruebas y validación
@@ -225,10 +226,13 @@ La carpeta `validacion/` contiene los scripts y los resultados de las pruebas:
 
 | Archivo | Contenido |
 |---|---|
-| `comprobacion.R` | Ejecuta los 19 escenarios en R y guarda `resultados_R.csv` |
-| `comprobacion.do` | Ejecuta los mismos 19 escenarios en Stata y guarda `resultados_Stata.csv` y `comprobacion_stata.log` |
-| `comparacion.R` | Compara R y Stata a 4 decimales y guarda `comparacion_R_vs_Stata.csv` |
-| `validacion_externa.R` | Compara `epi2x2()` con `epiR::epi.tests()` y guarda `validacion_externa_epiR.csv` |
+| `comprobacion.do` | **Paso 1.** Instala el comando desde GitHub, ejecuta los 19 escenarios y contrasta con `cii` y `cci` de Stata |
+| `comprobacion.R` | **Paso 2 (script maestro).** Instala el paquete desde GitHub, ejecuta los 19 escenarios, compara R con Stata y contrasta con `epiR` |
+| `resultados_Stata.csv`, `comprobacion_stata.log` | Resultados y registro de la ejecución en Stata |
+| `contraste_Stata_nativo.csv` | Comparación con los comandos nativos de Stata |
+| `resultados_R.csv` | Resultados de la ejecución en R |
+| `comparacion_R_vs_Stata.csv` | Comparación R frente a Stata por escenario |
+| `validacion_externa_epiR.csv` | Comparación con `epiR::epi.tests()` |
 | `escenarios.csv` | Lista de escenarios de prueba |
 
 ### Escenarios evaluados
@@ -257,33 +261,37 @@ La carpeta `validacion/` contiene los scripts y los resultados de las pruebas:
 
 ### Comparación R frente a Stata
 
-En los 19 escenarios, R y Stata coinciden: los mismos casos dan error y los mismos indicadores quedan sin definir. En cada escenario calculado se comparan 18 valores (estimaciones, límites de IC, LR+, LR− y Youden) y todos coinciden hasta el cuarto decimal. La mayor diferencia absoluta observada es de 2,7·10⁻¹⁰ (escenario 17, IC al 90 %), debida solo a que Stata exporta 12 cifras significativas. El detalle está en `validacion/comparacion_R_vs_Stata.csv`.
+En los 19 escenarios, R y Stata coinciden: los mismos casos dan error, los mismos dan aviso y los mismos indicadores quedan sin definir. En cada escenario se comparan el estado (ok, aviso o error) y 18 valores (estimaciones, límites de IC, LR+, LR− y Youden), y todos coinciden hasta el cuarto decimal. La mayor diferencia absoluta es de 1,1·10⁻¹⁶, es decir, del orden de la precisión de la aritmética de doble precisión. Stata exporta los resultados con 17 cifras significativas (`%24.17g`). El detalle está en `validacion/comparacion_R_vs_Stata.csv`.
 
-### Referencia externa: `epiR`
+### Referencia externa 1: `epiR`
 
-Se contrastó `epi2x2()` con `epiR::epi.tests(..., method = "wilson")` (versión 3.0.2), sobre 9 tablas diferentes que incluyen el caso clínico. En cada una se compararon 18 valores: estimaciones e IC de sensibilidad, especificidad, VPP, VPN y OR, junto con LR+, LR− y Youden. **Coinciden todos hasta el cuarto decimal**, con una diferencia máxima de 2·10⁻¹⁶. El detalle está en `validacion/validacion_externa_epiR.csv`.
+Se contrastó `epi2x2()` con `epiR::epi.tests(..., method = "wilson")` sobre 13 tablas: 9 sin ceros (entre ellas el caso clínico, la tabla balanceada y la de recuentos grandes) y 4 con una celda igual a 0. En cada tabla se compararon 18 valores, en total 234 comparaciones:
+
+| Resultado | N.º | Comentario |
+|---|---:|---|
+| Coinciden a 4 decimales | 220 | Diferencia máxima 2,2·10⁻¹⁶ |
+| No definidos en ambas herramientas | 10 | `epi2x2` devuelve `NA`; `epiR`, `Inf` o `NA` (LR+ y OR con FP = 0 o FN = 0; LR− con VN = 0) |
+| Diferencia por decisión de diseño | 4 | Con VP = 0 o VN = 0, `epiR` da OR = 0 y límite inferior 0; `epi2x2` da `NA` (ver apartado 7) |
+
+Todas las proporciones y sus intervalos de Wilson coinciden también en las tablas con ceros. El detalle está en `validacion/validacion_externa_epiR.csv`.
+
+### Referencia externa 2: comandos nativos de Stata
+
+Se contrastó el comando de Stata con `cii proportions …, wilson` (sensibilidad, especificidad, VPP y VPN con su IC) y con `cci …, woolf` (OR y su IC), con casos = D+ y expuestos = T+, en 5 tablas. Las 75 comparaciones coinciden a 4 decimales (diferencia máxima 4,5·10⁻¹³). El detalle está en `validacion/contraste_Stata_nativo.csv`.
 
 ### Cómo reproducirlo
 
-En R, desde la carpeta `validacion/` (el script instala el paquete desde GitHub si no está):
-
-```r
-setwd("validacion")
-source("comprobacion.R")
-```
-
-En Stata, desde la misma carpeta:
+1. Crear una carpeta vacía (que no contenga `epi2x2.ado`) y copiar en ella `comprobacion.do` y `comprobacion.R`.
+2. En Stata, fijar esa carpeta como directorio de trabajo y ejecutar el do-file completo:
 
 ```stata
-cd "validacion"
 do comprobacion.do
 ```
 
-Después, en R, la comparación entre ambos lenguajes y con `epiR` (requiere el paquete `epiR`):
+3. En R, con la misma carpeta como directorio de trabajo, ejecutar el script maestro (instala `remotes`, `epiR` y `epi2x2` si hace falta):
 
 ```r
-source("comparacion.R")
-source("validacion_externa.R")
+source("comprobacion.R")
 ```
 
 ## 9. Autores y control de versiones
@@ -299,7 +307,18 @@ El proyecto se ha desarrollado con Git y GitHub. El historial de commits permite
 | Carmona García, Pablo | [pcarmo04](https://github.com/pcarmo04) |
 | Sánchez Escobar, Sara | [sasanc17](https://github.com/sasanc17) |
 
-Flujo de trabajo: `git pull` antes de empezar, cambios en archivos o secciones distintas para cada persona, y `git add`, `git commit` y `git push` al terminar.
+Flujo de trabajo: cada integrante trabajó con su propia cuenta, desde Git en el ordenador (`git pull` antes de empezar; `git add`, `git commit` y `git push` al terminar) o desde la interfaz web de GitHub. Para evitar conflictos, cada cambio afectaba a archivos o secciones distintas.
+
+Reparto del trabajo:
+
+- **Claudia Suano:** estructura del repositorio, paquete de R, primera versión del comando de Stata, scripts de validación y README.
+- **Daniel Robledillo:** revisión de los scripts de comprobación en R y Stata y actualización final del README.
+- **Paula Cristina García:** autoría y licencia, escenarios 13 a 19 y ejecución de la validación completa.
+- **Pablo Carmona:** versión 0.1.1 del comando de Stata (detección del valor perdido).
+- **Sara Sánchez:** do-file de comprobación definitivo (exportación con 17 cifras, avisos y contraste con `cii`/`cci`).
+- **Claudia Valero:** script maestro de comprobación en R.
+
+El primer commit de Daniel se registró con un correo mal configurado (`danierobleman@gmail`), por lo que GitHub no lo asocia a su cuenta; los commits posteriores sí están asociados.
 
 ## 10. Referencias
 
@@ -310,4 +329,4 @@ Flujo de trabajo: `git pull` antes de empezar, cambios en archivos o secciones d
 - Deeks, J. J. y Altman, D. G. (2004). Diagnostic tests 4: likelihood ratios. *BMJ*, 329, 168–169.
 - Youden, W. J. (1950). Index for rating diagnostic tests. *Cancer*, 3(1), 32–35.
 - Stevenson, M. y colaboradores. *epiR: Tools for the Analysis of Epidemiological Data* (paquete de R). <https://cran.r-project.org/package=epiR>
-- StataCorp. *Stata Base Reference Manual: `net`* y *`ci`* (intervalos de confianza para proporciones).
+- StataCorp. *Stata Base Reference Manual*: `net`, `ci` (intervalos de confianza para proporciones) y `cc`/`cci` (odds ratio con el método de Woolf).
